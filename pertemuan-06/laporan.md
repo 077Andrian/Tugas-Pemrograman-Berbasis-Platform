@@ -95,3 +95,10 @@ P6 menerapkan relasi peserta dengan pengguna dan jadwal serta menjaga kapasitas 
 ## Referensi
 - Modul Pertemuan 6 — Relasi & Transaksi Peserta: https://pemrograman-platform.vercel.app/modul-praktikum/pertemuan-06-relasi-dan-transaksi.html
 - Panduan Kode Lengkap: https://pemrograman-platform.vercel.app/lampiran-kode-lengkap/README.html
+
+
+## Verifikasi dan bukti eksekusi
+
+Workflow otomatis `.github/workflows/praktikum-p4-p6.yml` menjalankan unit test dan mengaktifkan `RUN_DB_TESTS=1` untuk uji integrasi MySQL. Uji integrasi membuat dua pengguna dan jadwal dengan satu kursi, mengirim dua pendaftaran secara bersamaan, memeriksa hanya satu yang berhasil, memastikan satu ditolak dengan 409, memeriksa persistensi melalui koneksi Prisma kedua, serta menguji cascade.
+
+Hasil aktual P6 belum dinyatakan lulus sebelum job integrasi selesai dengan status sukses. Setelah workflow berjalan, buka tab **Actions**, pilih workflow **Verifikasi Praktikum P4-P6**, buka job backend, lalu unduh artifact `bukti-pengujian-p4-p6`. Simpan screenshot ringkasan run dan log uji integrasi. Jangan menampilkan token JWT atau file `.env` pada bukti.

@@ -93,3 +93,10 @@ P5 mempelajari CRUD jadwal, validasi data di server, pembatasan akses ADMIN, ser
 ## Referensi
 - Modul Pertemuan 5 — CRUD, Validasi & Error: https://pemrograman-platform.vercel.app/modul-praktikum/pertemuan-05-crud-validasi-dan-error.html
 - Panduan Kode Lengkap: https://pemrograman-platform.vercel.app/lampiran-kode-lengkap/README.html
+
+
+## Verifikasi dan bukti eksekusi
+
+Workflow otomatis `.github/workflows/praktikum-p4-p6.yml` menjalankan test backend dan demo HTTP pada MySQL sementara. Demo memeriksa create 201, read 200, update 200, penolakan role 403, validasi 400, pendaftaran 201, duplikat 409, pembatalan 204, delete 204, dan read setelah delete 404. Hasil aktual P5 belum dinyatakan lulus sebelum workflow selesai.
+
+Setelah workflow berjalan, buka tab **Actions** pada repository, pilih workflow **Verifikasi Praktikum P4-P6**, buka job backend, lalu unduh artifact `bukti-pengujian-p4-p6`. Simpan screenshot halaman ringkasan run dan log demo yang menampilkan status HTTP. Jangan menampilkan token JWT atau file `.env` pada bukti.

@@ -1,0 +1,90 @@
+name: Verifikasi Praktikum P4-P6
+
+on:
+  push:
+    paths:
+      - "pertemuan-04/**"
+      - "pertemuan-05/**"
+      - "pertemuan-06/**"
+      - ".github/workflows/praktikum-p4-p6.yml"
+  workflow_dispatch:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root_local_only
+          MYSQL_DATABASE: praktikum
+          MYSQL_USER: praktikum
+          MYSQL_PASSWORD: praktikum_local
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_local_only"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      DATABASE_URL: mysql://praktikum:praktikum_local@127.0.0.1:3307/praktikum
+      JWT_SECRET: ci-only-secret-please-never-use-in-production-123456
+      PORT: 3000
+      WEB_ORIGIN: http://localhost:5173
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: pertemuan-04/lampiran-kode-lengkap/backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci --prefix pertemuan-04/lampiran-kode-lengkap/backend
+      - name: Generate Prisma Client
+        run: npm --prefix pertemuan-04/lampiran-kode-lengkap/backend run generate
+      - name: Apply database migrations
+        run: npm --prefix pertemuan-04/lampiran-kode-lengkap/backend run db:deploy
+      - name: Seed database twice
+        run: |
+          npm --prefix pertemuan-04/lampiran-kode-lengkap/backend run db:seed
+          npm --prefix pertemuan-04/lampiran-kode-lengkap/backend run db:seed
+      - name: Run backend unit and HTTP tests
+        run: npm --prefix pertemuan-04/lampiran-kode-lengkap/backend test
+      - name: Run MySQL integration tests (P6)
+        run: npm --prefix pertemuan-04/lampiran-kode-lengkap/backend test
+        env:
+          RUN_DB_TESTS: "1"
+      - name: Run real API demo (P4-P6)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd pertemuan-04/lampiran-kode-lengkap/backend
+          npm run start > "$GITHUB_WORKSPACE/api-server.log" 2>&1 &
+          echo $! > "$GITHUB_WORKSPACE/api-server.pid"
+          cd "$GITHUB_WORKSPACE"
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:3000/api/v1/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --show-error -i http://127.0.0.1:3000/api/v1/health
+          node pertemuan-04/lampiran-kode-lengkap/scripts/demo.mjs | tee p4-p6-api-demo.log
+      - name: Stop API and collect logs
+        if: always()
+        run: |
+          if [ -f api-server.pid ]; then kill "$(cat api-server.pid)" || true; fi
+          if [ -f api-server.log ]; then cat api-server.log; fi
+      - name: Upload execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bukti-pengujian-p4-p6
+          path: |
+            p4-p6-api-demo.log
+            api-server.log
+          if-no-files-found: warn
+          retention-days: 30

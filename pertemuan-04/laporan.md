@@ -87,14 +87,35 @@ Backend menggunakan port 3000. Database MySQL diakses dari host melalui port 330
 
 ## Pengujian dan Verifikasi
 
-> Status: belum dijalankan. Hasil aktual dan bukti perlu diisi setelah praktikum dijalankan pada komputer.
+### Hasil yang sudah pernah dijalankan pada lingkungan lokal
 
-| Kasus | Langkah/Input | Hasil yang Diharapkan | Hasil Aktual | Bukti |
-|---|---|---|---|---|
-| Berhasil — health check | Jalankan backend, lalu akses `curl -i http://localhost:3000/api/v1/health` | HTTP 200 dan JSON `{"status":"ok"}` | Belum diuji | Isi setelah pengujian |
-| Berhasil — data bertahan | Jalankan seed, matikan dan nyalakan kembali API, kemudian login dengan akun seed | Data akun tetap tersedia karena disimpan di MySQL | Belum diuji | Isi setelah pengujian |
-| Berhasil — seed berulang | Jalankan `npm run db:seed` dua kali | Tidak membuat akun atau pendaftaran duplikat | Belum diuji | Isi setelah pengujian |
-| Gagal — database tidak tersedia | Hentikan container database lalu coba jalankan backend | Backend gagal tersambung dan tidak mulai menerima request | Belum diuji | Isi setelah pengujian |
+Catatan berikut berasal dari sesi praktikum sebelumnya dan tidak boleh disamakan dengan hasil CI terbaru:
+
+| Kasus | Hasil aktual yang tercatat | Status |
+|---|---|---|
+| Docker MySQL | Container berjalan dan berstatus healthy pada host port 3307 | Berhasil |
+| Prisma Client | `npm run generate` menghasilkan Prisma Client 6.19.3 | Berhasil |
+| Migrasi database | `npm run db:deploy` menerapkan migrasi `202611180001_init` | Berhasil |
+| Seed database | `npm run db:seed` mengisi 3 akun, 6 jadwal, dan contoh pendaftaran | Berhasil |
+| Baca daftar jadwal | `GET http://localhost:3000/api/v1/jadwal` menghasilkan HTTP 200 dan 6 jadwal | Berhasil |
+| Login mahasiswa | `POST /api/v1/auth/login` dengan akun seed mahasiswa menghasilkan HTTP 200 | Berhasil |
+| Pendaftaran milik pengguna | `GET /api/v1/peserta/me` dengan token login menghasilkan respons berhasil | Berhasil |
+| Health check | Belum ada catatan hasil aktual pada sesi sebelumnya | Belum diverifikasi |
+| Seed berulang dan persistensi setelah restart | Belum ada catatan hasil aktual | Belum diverifikasi |
+| Backend ketika MySQL mati | Belum ada catatan hasil aktual | Belum diverifikasi |
+
+### Pengujian otomatis dan bukti
+
+Workflow `.github/workflows/praktikum-p4-p6.yml` disiapkan untuk menjalankan migrasi, seed dua kali, test backend, uji integrasi MySQL, dan demo API pada MySQL sementara. Setelah workflow selesai, log dan output demo tersedia sebagai artifact `bukti-pengujian-p4-p6` pada tab Actions repository. Status CI baru boleh ditulis lulus setelah run berstatus sukses.
+
+| Kasus | Hasil yang diharapkan | Hasil aktual |
+|---|---|---|
+| Health check | HTTP 200 dan JSON status ok | Menunggu hasil workflow |
+| Seed dua kali | Tidak menggandakan akun/jadwal/peserta | Menunggu hasil workflow |
+| API dengan database | API tersambung setelah migrasi dan seed | Menunggu hasil workflow |
+| Database tidak tersedia | Server gagal tersambung sebelum menerima request | Belum diuji |
+
+Bukti terminal lokal dan screenshot halaman Actions harus diambil dari hasil yang benar-benar muncul. Jangan mengisi status lulus berdasarkan hasil yang diharapkan.
 
 ## Latihan dan Analisis
 
