@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aplikasi manajemen inventaris barang dengan REST API.">
+  <title>Inventaris — Manajemen Barang</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">I</span><span>INVENTARIS<small>STOCK MANAGEMENT</small></span></div>
+      <div class="nav-label">MENU UTAMA</div>
+      <div class="nav-item active"><span>▦</span> Data Barang</div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> API terhubung <small>REST API · localhost</small></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div><span class="eyebrow">WORKSPACE / INVENTARIS</span><h1>Data Barang</h1></div><div class="profile"><span class="avatar">AM</span><span>Administrator<small>Pengelola inventaris</small></span></div></header>
+      <section class="intro"><div><p class="eyebrow">RINGKASAN INVENTARIS</p><h2>Kelola stok lebih mudah.</h2><p class="muted">Pantau dan perbarui data barang melalui satu tempat.</p></div><button class="primary" id="addButton">＋ Tambah Barang</button></section>
+
+      <section class="stats">
+        <article class="stat-card"><span class="stat-icon blue">▤</span><span class="stat-label">TOTAL JENIS BARANG</span><strong id="totalItems">0</strong><small>Data tercatat di sistem</small></article>
+        <article class="stat-card"><span class="stat-icon green">▣</span><span class="stat-label">TOTAL UNIT STOK</span><strong id="totalStock">0</strong><small>Jumlah seluruh unit</small></article>
+        <article class="stat-card"><span class="stat-icon amber">◈</span><span class="stat-label">NILAI PERSEDIAAN</span><strong id="totalValue">Rp0</strong><small>Akumulasi harga dan stok</small></article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><div><h3>Daftar inventaris</h3><p class="muted">Daftar barang yang tersimpan pada API</p></div><label class="search">⌕ <input id="searchInput" type="search" placeholder="Cari nama atau kategori..."></label></div>
+        <div class="table-wrap"><table><thead><tr><th>BARANG</th><th>KATEGORI</th><th>STOK</th><th>HARGA</th><th>NILAI STOK</th><th>AKSI</th></tr></thead><tbody id="barangTable"><tr><td colspan="6" class="empty">Memuat data...</td></tr></tbody></table></div>
+        <div class="panel-foot"><span id="resultCount">Memuat data...</span><span>Terhubung melalui REST API</span></div>
+      </section>
+      <footer>Manajemen Inventaris Barang <span>Praktikum CRUD · Pemrograman Berbasis Platform</span></footer>
+    </main>
+  </div>
+
+  <dialog id="barangDialog">
+    <form id="barangForm">
+      <div class="dialog-head"><div><span class="eyebrow">FORM DATA BARANG</span><h3 id="dialogTitle">Tambah Barang</h3></div><button type="button" class="close" id="closeDialog">×</button></div>
+      <input type="hidden" id="barangId">
+      <label>Nama barang<input id="nama" required minlength="2" maxlength="100" placeholder="Contoh: Arduino Uno"></label>
+      <label>Kategori<input id="kategori" required minlength="2" maxlength="60" placeholder="Contoh: Elektronik"></label>
+      <div class="form-grid"><label>Jumlah stok<input id="stok" type="number" min="0" step="1" required placeholder="0"></label><label>Harga satuan (Rp)<input id="harga" type="number" min="0" step="1" required placeholder="0"></label></div>
+      <p class="form-error" id="formError"></p>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Batal</button><button class="primary" type="submit" id="saveButton">Simpan Barang</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
